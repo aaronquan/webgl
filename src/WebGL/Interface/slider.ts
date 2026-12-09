@@ -41,15 +41,9 @@ class Slider{
   }
 }
 
+
+//square knob left-right
 export class HorizontalSlider extends Slider{
-  //knob_radius: Float;
-  //slider_height: Float;
-  //slider_width: Float;
-  //x: Float; // left of knob radius with slider fully left
-  //y: Float; // top of knob radius with slider fully left
-  //value: Float; // between 0 and 1
-  //onChange: (val: Float) => void;
-  //state: SliderState;
 
   select_offset: Float;
 
@@ -140,7 +134,37 @@ export class HorizontalSlider extends Slider{
 }
 
 
-//todo
+//square knob up-down
 export class VerticalSlider extends Slider{
 
+  knobTop(): Float{
+    return this.y + (this.value*this.slider_height);
+  }
+
+  sliderBarLeft(): Float{
+    return this.x + (this.knob_radius*0.5); 
+  }
+  sliderBarTop(){
+    return this.y + (this.knob_radius*0.5) - (this.slider_height*0.5);
+  }
+
+  draw(vp: WebGL.Matrix.TransformationMatrix3x3, colour_shader: WebGL.Shader.MVPColourProgram){
+    colour_shader.use();
+    colour_shader.setColour(1, 1, 1);
+    const slider_model = WebGL.WebGL.rectangleModel(this.sliderBarLeft(), this.sliderBarTop(), this.slider_width, this.slider_height);
+    colour_shader.setMvp(vp.multiplyCopy(slider_model));
+    WebGL.Shapes.Quad.draw();
+
+    //set knob colour to blue
+    if(this.state === SliderStateEnum.Default){
+      colour_shader.setColour(0, 0, 1);
+    }else if(this.state === SliderStateEnum.Hovered){
+      colour_shader.setColour(0, 1, 0);
+    }else{
+      colour_shader.setColour(1, 0, 0);
+    }
+    const knob_model = WebGL.WebGL.rectangleModel(this.x, this.knobTop(), this.knob_radius, this.knob_radius);
+    colour_shader.setMvp(vp.multiplyCopy(knob_model));
+    WebGL.Shapes.Quad.draw();
+  }
 }
