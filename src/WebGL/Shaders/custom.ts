@@ -36,6 +36,7 @@ export class MVPHexagonPointyProgram extends Fragment.HexagonPointyColourMixin(V
 export class MVPHexagonProgram extends Fragment.HexagonColourMixin(Vertex.Mvp2dMixin){};
 export class MVPHorizontalGradientProgram extends Fragment.HorizontalGradientMixin(Vertex.Mvp2dMixin){};
 export class MVPVerticalGradientProgram extends Fragment.VerticalGradientMixin(Vertex.Mvp2dMixin){};
+export class MVPHorizontalVerticalMixGradientProgram extends Fragment.HorizontalVerticalMixGradientMixin(Vertex.Mvp2dMixin){};
 
 /*
 interface Colour{

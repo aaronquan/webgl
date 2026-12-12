@@ -15,6 +15,7 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
 
   h_gradient_shader: WebGL.Shader.MVPHorizontalGradientProgram;
   v_gradient_shader: WebGL.Shader.MVPVerticalGradientProgram;
+  hv_gradient_shader: WebGL.Shader.MVPHorizontalVerticalMixGradientProgram;
 
   simple_shader: WebGL.Shader.SimpleColourProgram;
 
@@ -38,6 +39,7 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
 
     this.h_gradient_shader = new WebGL.Shader.MVPHorizontalGradientProgram();
     this.v_gradient_shader = new WebGL.Shader.MVPVerticalGradientProgram();
+    this.hv_gradient_shader = new WebGL.Shader.MVPHorizontalVerticalMixGradientProgram();
 
     this.simple_shader = new WebGL.Shader.SimpleColourProgram();
 
@@ -132,14 +134,36 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
     //test gradients
     const g_model = WebGL.WebGL.rectangleModel(150, 10, 100, 40);
 
+    /*
     this.v_gradient_shader.use();
-    this.v_gradient_shader.setColourLeftFromColourRGB(this.colours.getColour("red")!);
+    this.v_gradient_shader.setColourLeftFromColourRGB(engine.colour_1);
     this.v_gradient_shader.setColourRightFromColourRGB(this.colours.getColour("blue")!);
     this.v_gradient_shader.setMvp(this.orthographic.multiplyCopy(g_model));
 
-    WebGL.Shapes.Quad.drawRelative();
+    WebGL.Shapes.Quad.drawRelative();*/
 
     engine.hue_strip.draw(this.orthographic, this.colour_shader, this.h_gradient_shader);
+
+    engine.hori_slider.draw(this.orthographic, this.colour_shader);
+    engine.vertical_slider.draw(this.orthographic, this.colour_shader);
+
+    this.hv_gradient_shader.use();
+    this.hv_gradient_shader.setColourLeftFromColourRGB(this.colours.getColour("white")!);
+    this.hv_gradient_shader.setColourRightFromColourRGB(engine.colour_1);
+    this.hv_gradient_shader.setColourYFromColourRGB(this.colours.getColour("black")!);
+    this.hv_gradient_shader.setMvp(this.orthographic.multiplyCopy(g_model));
+    WebGL.Shapes.Quad.drawRelative();
+
+    const c_model = WebGL.WebGL.rectangleModel(300, 10, 30, 30);
+    this.colour_shader.use();
+    this.colour_shader.setMvp(this.orthographic.multiplyCopy(c_model));
+    this.colour_shader.setColourFromColourRGB(engine.chosen_colour);
+
+
+
+    WebGL.Shapes.Quad.drawRelative();
+
+    engine.lumo_rect.draw(this.orthographic, this.hv_gradient_shader);
 
   }
 

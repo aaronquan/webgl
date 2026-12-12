@@ -61,3 +61,4 @@ export const HexagonPointyColourMixin = Hexagon.HexagonPointyShaderProgramMix;
 export const HexagonColourMixin = Hexagon.HexagonShaderProgramMix;
 export const HorizontalGradientMixin = Gradient.HorizontalGradientShaderProgramMix;
 export const VerticalGradientMixin = Gradient.VerticalGradientShaderProgramMix;
+export const HorizontalVerticalMixGradientMixin = Gradient.HorizontalVerticalMixGradientShaderProgramMix;

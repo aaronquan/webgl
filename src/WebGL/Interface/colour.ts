@@ -111,3 +111,26 @@ export class HuePicker extends InterfaceElement.InterfaceElement{
     WebGL.Shapes.Quad.drawRelative();
   }
 }
+
+export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
+  main_colour: WebGL.Colour.ColourRGB;
+  constructor(x: Int32, y: Int32, width: Int32, height: Int32){
+    super(x, y, width, height);
+    this.main_colour = WebGL.Colour.ColourUtils.red();
+  }
+  setHue(hue: WebGL.Colour.ColourRGB){
+    this.main_colour = hue;
+  }
+
+  draw(vp: WebGL.Matrix.TransformationMatrix3x3, gradient_shader: WebGL.Shader.MVPHorizontalVerticalMixGradientProgram){
+    gradient_shader.use();
+    gradient_shader.setColourLeftFromColourRGB(WebGL.Colour.ColourUtils.white());
+    gradient_shader.setColourRightFromColourRGB(this.main_colour);
+    gradient_shader.setColourYFromColourRGB(WebGL.Colour.ColourUtils.black());
+    const rect = WebGL.WebGL.rectangleModel(this.x, this.y, this.width, this.height);
+    gradient_shader.setMvp(vp.multiplyCopy(rect));
+
+    WebGL.Shapes.Quad.drawRelative();
+
+  }
+}

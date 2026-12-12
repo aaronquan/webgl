@@ -4,11 +4,14 @@ type Int32 = number;
 type Float = number;
 type VoidFunction = () => void;
 
+import Point = WebGL.Geometry.Base.Point2D;
+
+/*
 export interface Point{
   x: Int32;
   y: Int32;
   equals:(p:Point) => boolean;
-}
+}*/
 
 const SliderStateEnum = {
   Default: 0,
@@ -53,7 +56,7 @@ export class HorizontalSlider extends Slider{
     this.onChange = (v) => {};
     this.select_offset = 0;
   }
-  mouseDown(point: Point){
+  onMouseDown(point: Point){
     if(this.state == SliderStateEnum.Hovered){
       this.state = SliderStateEnum.Selected;
       const center_knob = this.knobCenterX();
@@ -66,7 +69,7 @@ export class HorizontalSlider extends Slider{
     return knob_left <= point.x && point.x <= knob_left+this.knob_radius 
     && this.y <= point.y && point.y <= this.y+this.knob_radius;
   }
-  mouseUp(point: Point){
+  onMouseUp(point: Point){
     const mouse_in_knob = this.pointInsideKnob(point);
     if(mouse_in_knob){
       this.state = SliderStateEnum.Hovered;
@@ -86,7 +89,7 @@ export class HorizontalSlider extends Slider{
   knobCenterX(): Float{
     return this.knobLeft() + (this.knob_radius*0.5);
   }
-  updateMouse(point: Point){
+  onMouseMove(point: Point){
     //for rectangle knob
     const mouse_in_knob = this.pointInsideKnob(point);
     if(mouse_in_knob){
@@ -136,16 +139,68 @@ export class HorizontalSlider extends Slider{
 
 //square knob up-down
 export class VerticalSlider extends Slider{
+  select_offset: Float;
 
+  constructor(x: Int32, y: Int32, width: Int32, height: Int32, knob_radius: Float=height+2){
+    super(x, y, width, height, knob_radius);
+
+    this.onChange = (v) => {};
+    this.select_offset = 0;
+  }
   knobTop(): Float{
     return this.y + (this.value*this.slider_height);
   }
 
+  pointInsideKnob(point: Point): boolean{
+    //rectangle knob
+    const knob_top = this.knobTop();
+    return this.x <= point.x && point.x <= this.x+this.knob_radius
+    && knob_top <= point.y && point.y <= knob_top+this.knob_radius;
+  }
+
   sliderBarLeft(): Float{
-    return this.x + (this.knob_radius*0.5); 
+    return this.x + (this.knob_radius*0.5) - (this.slider_width*0.5); 
   }
   sliderBarTop(){
-    return this.y + (this.knob_radius*0.5) - (this.slider_height*0.5);
+    return this.y + (this.knob_radius*0.5);
+  }
+
+  knobCenterY(): Float{
+    return this.knobTop() + (this.knob_radius*0.5);
+  }
+  onMouseMove(point: Point){
+    const mouse_in_knob = this.pointInsideKnob(point);
+    if(mouse_in_knob){
+      if(this.state != SliderStateEnum.Selected){
+        this.state = SliderStateEnum.Hovered;
+      }
+    }else{
+      if(this.state != SliderStateEnum.Selected){
+        this.state = SliderStateEnum.Default;
+      }
+    }
+
+    if(this.state === SliderStateEnum.Selected){
+      const slider_y = point.y - this.sliderBarTop() - this.select_offset;
+      if(slider_y < 0){
+        this.value = 0;
+      }else if(slider_y > this.slider_height){
+        this.value = 1;
+      }else{
+        this.value = slider_y/this.slider_height;
+      }
+      this.onChange(this.value);
+    }
+  }
+  onMouseDown(point: Point){
+    if(this.state == SliderStateEnum.Hovered){
+      this.state = SliderStateEnum.Selected;
+      const center_knob = this.knobCenterY();
+      this.select_offset = point.y - center_knob;
+    }
+  }
+  onMouseUp(point: Point){
+    this.state = SliderStateEnum.Default;
   }
 
   draw(vp: WebGL.Matrix.TransformationMatrix3x3, colour_shader: WebGL.Shader.MVPColourProgram){

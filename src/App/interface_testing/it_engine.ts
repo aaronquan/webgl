@@ -133,6 +133,14 @@ export class ITEngine extends WebGL.App.BaseEngine{
   scroll_interface: ExampleScroll;
 
   hue_strip: WebGL.Interface.Colour.HuePicker;
+  colour_1: WebGL.Colour.ColourRGB;
+
+  lumo_rect: WebGL.Interface.Colour.SaturationLuminosityRect;
+
+  chosen_colour: WebGL.Colour.ColourRGB;
+
+  vertical_slider: WebGL.Interface.Slider.VerticalSlider;
+  hori_slider: WebGL.Interface.Slider.HorizontalSlider;
 
   last_time: Float;
 
@@ -187,9 +195,16 @@ export class ITEngine extends WebGL.App.BaseEngine{
 
     this.scroll_interface = new ExampleScroll(80, 500, 300, 200, 500, 400);
     this.test_label = new WebGL.Interface.TextInput.EditableLabel(20, 300, 100, 30, "HI");
+
+    this.vertical_slider = new WebGL.Interface.Slider.VerticalSlider(300, 80, 5, 100, 10);
+    this.hori_slider = new WebGL.Interface.Slider.HorizontalSlider(300, 50, 200, 5, 10);
     
     this.hue_strip = new WebGL.Interface.Colour.HuePicker(150, 50, 100, 20);
     this.last_time = 0;
+
+    this.colour_1 = WebGL.Colour.ColourUtils.red();
+    this.chosen_colour = WebGL.Colour.ColourUtils.white();
+    this.lumo_rect = new WebGL.Interface.Colour.SaturationLuminosityRect(150, 10, 100, 40);
   }
   update(t: number): void {
     const dt = t - this.last_time;
@@ -232,6 +247,13 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.scroll_interface.onMouseMove(this.global_mouse);
     this.test_label.onMouseMove(this.global_mouse);
     this.hue_strip.onMouseMove(this.global_mouse);
+
+    const colour = this.hue_strip.toRGB();
+    this.colour_1 = colour;
+    this.chosen_colour = colour;
+
+    this.hori_slider.onMouseMove(this.global_mouse);
+    this.vertical_slider.onMouseMove(this.global_mouse);
   }
   protected handleMouseDown(ev: MouseEvent): void {
     this.button.onMouseDown();
@@ -243,6 +265,9 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.scroll_interface.onMouseDown(this.global_mouse);
     this.test_label.onMouseDown(this.global_mouse);
     this.hue_strip.onMouseDown(this.global_mouse);
+
+    this.hori_slider.onMouseDown(this.global_mouse);
+    this.vertical_slider.onMouseDown(this.global_mouse);
   }
   protected handleMouseUp(ev: MouseEvent): void {
     this.button.onMouseUp();
@@ -255,6 +280,8 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.test_label.onMouseUp();
     this.hue_strip.onMouseUp();
     
+    this.hori_slider.onMouseUp(this.global_mouse);
+    this.vertical_slider.onMouseUp(this.global_mouse);
   }
   protected handleScrollWheel(ev: WheelEvent): void {
     //this.vwindow.onScrollWheel(ev);
