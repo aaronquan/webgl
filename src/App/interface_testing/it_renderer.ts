@@ -17,6 +17,8 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
   v_gradient_shader: WebGL.Shader.MVPVerticalGradientProgram;
   hv_gradient_shader: WebGL.Shader.MVPHorizontalVerticalMixGradientProgram;
 
+  circle_outline_shader: WebGL.Shader.MVPOutlineCircleProgram;
+
   simple_shader: WebGL.Shader.SimpleColourProgram;
 
   colours: WebGL.Colour.ColourRGBCollection;
@@ -40,6 +42,8 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
     this.h_gradient_shader = new WebGL.Shader.MVPHorizontalGradientProgram();
     this.v_gradient_shader = new WebGL.Shader.MVPVerticalGradientProgram();
     this.hv_gradient_shader = new WebGL.Shader.MVPHorizontalVerticalMixGradientProgram();
+
+    this.circle_outline_shader = new WebGL.Shader.MVPOutlineCircleProgram();
 
     this.simple_shader = new WebGL.Shader.SimpleColourProgram();
 
@@ -165,6 +169,25 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
 
     engine.lumo_rect.draw(this.orthographic, this.hv_gradient_shader);
 
+
+    WebGL.WebGL.enableBlend();
+    const circ_model = WebGL.WebGL.rectangleModel(40, 300, 100, 100);
+    this.circle_outline_shader.use();
+    this.circle_outline_shader.setCentre(0.5, 0.5);
+    this.circle_outline_shader.setRadius(0.4);
+    this.circle_outline_shader.setOutlineRadius(0.10);
+    this.circle_outline_shader.setOutlineColour(0.5, 0.2, 0.3, 1.0);
+    this.circle_outline_shader.setBackgroundColour(0.0,0.0,1.0,1.0);
+    this.circle_outline_shader.setMvp(this.orthographic.multiplyCopy(circ_model));
+
+    WebGL.Shapes.Quad.drawRelative();
+    WebGL.WebGL.disableBlend();
+
+    engine.colour_picker.draw(this.orthographic, 
+      this.colour_shader, this.h_gradient_shader, 
+      this.hv_gradient_shader, 
+      this.circle_outline_shader
+    );
   }
 
   drawLinesFromPoints(points: Point2D[]){

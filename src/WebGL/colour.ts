@@ -37,7 +37,13 @@ export class ColourRGBCollection{
 
 
 export class ColourUtils{
-  static mix(c1: ColourRGB, c2: ColourRGB): ColourRGB{
+  static mix(c1: ColourRGB, c2: ColourRGB, r: Float): ColourRGB{
+    const red = (c1.red*(1-r)+c2.red*(r));
+    const green = (c1.green*(1-r)+c2.green*(r));
+    const blue = (c1.blue*(1-r)+c2.blue*(r));
+    return {red, green, blue};
+  }
+  static mixEven(c1: ColourRGB, c2: ColourRGB): ColourRGB{
     const red = (c1.red+c2.red)*0.5;
     const green = (c1.green+c2.green)*0.5;
     const blue = (c1.blue+c2.blue)*0.5;
@@ -98,5 +104,9 @@ export class ColourUtils{
     }
 
     return colours;
+  }
+  closerToWhite(colour: ColourRGB): boolean{
+    const total = colour.red + colour.green + colour.blue;
+    return total > 1.5;
   }
 }

@@ -137,6 +137,8 @@ export class ITEngine extends WebGL.App.BaseEngine{
 
   lumo_rect: WebGL.Interface.Colour.SaturationLuminosityRect;
 
+  colour_picker: WebGL.Interface.Colour.ColourPicker;
+
   chosen_colour: WebGL.Colour.ColourRGB;
 
   vertical_slider: WebGL.Interface.Slider.VerticalSlider;
@@ -204,6 +206,9 @@ export class ITEngine extends WebGL.App.BaseEngine{
 
     this.colour_1 = WebGL.Colour.ColourUtils.red();
     this.chosen_colour = WebGL.Colour.ColourUtils.white();
+
+    this.colour_picker = new WebGL.Interface.Colour.ColourPicker(20, 140, 100, 20, 80);
+
     this.lumo_rect = new WebGL.Interface.Colour.SaturationLuminosityRect(150, 10, 100, 40);
   }
   update(t: number): void {
@@ -250,7 +255,9 @@ export class ITEngine extends WebGL.App.BaseEngine{
 
     const colour = this.hue_strip.toRGB();
     this.colour_1 = colour;
-    this.chosen_colour = colour;
+
+    this.lumo_rect.onMouseMove(this.global_mouse);
+    this.chosen_colour = this.lumo_rect.sl_colour;
 
     this.hori_slider.onMouseMove(this.global_mouse);
     this.vertical_slider.onMouseMove(this.global_mouse);
@@ -265,6 +272,8 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.scroll_interface.onMouseDown(this.global_mouse);
     this.test_label.onMouseDown(this.global_mouse);
     this.hue_strip.onMouseDown(this.global_mouse);
+    this.lumo_rect.onMouseDown(this.global_mouse);
+    this.chosen_colour = this.lumo_rect.sl_colour;
 
     this.hori_slider.onMouseDown(this.global_mouse);
     this.vertical_slider.onMouseDown(this.global_mouse);
@@ -279,6 +288,7 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.scroll_interface.onMouseUp();
     this.test_label.onMouseUp();
     this.hue_strip.onMouseUp();
+    this.lumo_rect.onMouseUp();
     
     this.hori_slider.onMouseUp(this.global_mouse);
     this.vertical_slider.onMouseUp(this.global_mouse);
