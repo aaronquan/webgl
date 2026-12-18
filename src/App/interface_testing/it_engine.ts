@@ -257,7 +257,10 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.colour_1 = colour;
 
     this.lumo_rect.onMouseMove(this.global_mouse);
-    this.chosen_colour = this.lumo_rect.sl_colour;
+    //this.chosen_colour = this.lumo_rect.sl_colour;
+
+    this.colour_picker.onMouseMove(this.global_mouse);
+    this.chosen_colour = this.colour_picker.getColour();
 
     this.hori_slider.onMouseMove(this.global_mouse);
     this.vertical_slider.onMouseMove(this.global_mouse);
@@ -273,7 +276,9 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.test_label.onMouseDown(this.global_mouse);
     this.hue_strip.onMouseDown(this.global_mouse);
     this.lumo_rect.onMouseDown(this.global_mouse);
-    this.chosen_colour = this.lumo_rect.sl_colour;
+    //this.chosen_colour = this.lumo_rect.sl_colour;
+    this.colour_picker.onMouseDown(this.global_mouse);
+    this.chosen_colour = this.colour_picker.getColour();
 
     this.hori_slider.onMouseDown(this.global_mouse);
     this.vertical_slider.onMouseDown(this.global_mouse);
@@ -289,6 +294,8 @@ export class ITEngine extends WebGL.App.BaseEngine{
     this.test_label.onMouseUp();
     this.hue_strip.onMouseUp();
     this.lumo_rect.onMouseUp();
+
+    this.colour_picker.onMouseUp();
     
     this.hori_slider.onMouseUp(this.global_mouse);
     this.vertical_slider.onMouseUp(this.global_mouse);

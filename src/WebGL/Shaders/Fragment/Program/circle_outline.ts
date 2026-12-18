@@ -73,5 +73,11 @@ export function CircleOutlineShaderProgramMix<TBase extends Shader.CustomShaderP
     setBackgroundColour(a: GLfloat, b: GLfloat, c: GLfloat, d: GLfloat){
       this.program.setFloat4(this.background_colour_uniform_location!, a, b, c, d);
     }
+    setOutlineColourFromColourRGB(colour: WebGL.Colour.ColourRGB, a: GLfloat=1.0){
+      this.program.setFloat4(this.outline_colour_uniform_location!, colour.red, colour.green, colour.blue, a);
+    }
+    setBackgroundColourFromColourRGB(colour: WebGL.Colour.ColourRGB, a: GLfloat=1.0){
+      this.program.setFloat4(this.background_colour_uniform_location!, colour.red, colour.green, colour.blue, a);
+    }
   }
 }

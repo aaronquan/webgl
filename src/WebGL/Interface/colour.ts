@@ -116,22 +116,40 @@ export class HuePicker extends InterfaceElement.InterfaceElement{
 export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
   main_colour: WebGL.Colour.ColourRGB;
   dragging: boolean;
-  chosen_point: WebGL.Geometry.Base.Point2D;
+  chosen_point_ratio: WebGL.Geometry.Base.Point2D;
+  true_chosen_point: WebGL.Geometry.Base.Point2D;
   sl_colour: WebGL.Colour.ColourRGB; //resultant colour;
   constructor(x: Int32, y: Int32, width: Int32, height: Int32){
     super(x, y, width, height);
     this.main_colour = WebGL.Colour.ColourUtils.red();
     this.dragging = false;
     this.sl_colour = this.main_colour;
-    this.chosen_point = new WebGL.Geometry.Base.Point2D(0, 0);
+    this.chosen_point_ratio = new WebGL.Geometry.Base.Point2D(0, 0);
+    this.true_chosen_point = new WebGL.Geometry.Base.Point2D(this.x, this.y);
   }
   setHue(hue: WebGL.Colour.ColourRGB){
     this.main_colour = hue;
   }
   onMouseMove(pt: WebGL.Geometry.Base.Point2D){
     if(this.dragging){
-      this.chosen_point = this.getChosenPoint(pt);
+      this.chosen_point_ratio = this.getChosenPoint(pt);
+      this.true_chosen_point = pt;
+      if(pt.x < this.x){
+        this.chosen_point_ratio.x = 0;
+      }
+      else if(pt.x > this.x+this.width){
+        this.chosen_point_ratio.x = 1;
+      }
+      if(pt.y < this.y){
+        this.chosen_point_ratio.y = 0;
+      }else if(pt.y > this.y+this.height){
+        this.chosen_point_ratio.y = 1;
+      }
+      this.sl_colour = this.getColour(this.chosen_point_ratio.x, this.chosen_point_ratio.y);
     }
+  }
+  updateColour(){
+    this.sl_colour = this.getColour(this.chosen_point_ratio.x, this.chosen_point_ratio.y);
   }
 
   getColour(rx: Float, ry: Float): Colour.ColourRGB{
@@ -140,19 +158,23 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
     return colour;
   }
 
-  getChosenPoint(pt: WebGL.Geometry.Base.Point2D):WebGL.Geometry.Base.Point2D{
+  getChosenPoint(pt: WebGL.Geometry.Base.Point2D): WebGL.Geometry.Base.Point2D{
     const rx = (pt.x - this.x)/this.width;
     const ry = (pt.y-this.y)/this.height;
     return new WebGL.Geometry.Base.Point2D(rx, ry);
   }
 
+  chosenPointToGlobalPoint(pt: WebGL.Geometry.Base.Point2D){
+    return new WebGL.Geometry.Base.Point2D(this.x+pt.x*this.width, this.y+pt.y*this.height);
+  }
+
   onMouseDown(pt: WebGL.Geometry.Base.Point2D){
-    const rx = (pt.x - this.x)/this.width;
-    const ry = (pt.y-this.y)/this.height;
-    this.sl_colour = this.getColour(rx, ry);
+
     if(this.isInside(pt)){
       this.dragging = true;
-      this.chosen_point = this.getChosenPoint(pt);
+      this.chosen_point_ratio = this.getChosenPoint(pt);
+      this.true_chosen_point = pt;
+      this.sl_colour = this.getColour(this.chosen_point_ratio.x, this.chosen_point_ratio.y);
     }
 
   }
@@ -161,7 +183,8 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
   }
 
   draw(vp: WebGL.Matrix.TransformationMatrix3x3, 
-    gradient_shader: WebGL.Shader.MVPHorizontalVerticalMixGradientProgram
+    gradient_shader: WebGL.Shader.MVPHorizontalVerticalMixGradientProgram,
+    circle_outline_shader: WebGL.Shader.MVPOutlineCircleProgram
   ){
     gradient_shader.use();
     gradient_shader.setColourLeftFromColourRGB(WebGL.Colour.ColourUtils.white());
@@ -172,8 +195,18 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
 
     WebGL.Shapes.Quad.drawRelative();
 
-    //todo: draw circle on chosen colour
+    const gp = this.chosenPointToGlobalPoint(this.chosen_point_ratio);
 
+    circle_outline_shader.use();
+    const c_rect = WebGL.WebGL.rectangleModel(gp.x, gp.y, 10, 10);
+    circle_outline_shader.setRadius(0.5);
+    circle_outline_shader.setOutlineRadius(0.2);
+    const colour = WebGL.Colour.ColourUtils.closerToWhite(this.sl_colour) ? WebGL.Colour.ColourUtils.black() : WebGL.Colour.ColourUtils.white();
+    circle_outline_shader.setOutlineColourFromColourRGB(colour, 1.0);
+    circle_outline_shader.setMvp(vp.multiplyCopy(c_rect));
+    WebGL.WebGL.enableBlend();
+    WebGL.Shapes.CenterQuad.drawRelative();
+    WebGL.WebGL.disableBlend();
   }
 }
 
@@ -187,13 +220,21 @@ export class ColourPicker extends InterfaceElement.InterfaceElement{
     
   }
 
+  getColour(){
+    return this.sl_rect.sl_colour;
+  }
+
   onMouseMove(pt: WebGL.Geometry.Base.Point2D){
     this.hue_picker.onMouseMove(pt);
+    this.sl_rect.main_colour = this.hue_picker.toRGB();
     this.sl_rect.onMouseMove(pt);
+    this.sl_rect.updateColour();
   }
   onMouseDown(pt: WebGL.Geometry.Base.Point2D){
     this.hue_picker.onMouseDown(pt);
+    this.sl_rect.main_colour = this.hue_picker.toRGB();
     this.sl_rect.onMouseDown(pt);
+    this.sl_rect.updateColour();
   }
   onMouseUp(){
     this.hue_picker.onMouseUp();
@@ -207,6 +248,6 @@ export class ColourPicker extends InterfaceElement.InterfaceElement{
     circle_outline_shader: WebGL.Shader.MVPOutlineCircleProgram
   ){
     this.hue_picker.draw(vp, colour_shader, h_gradient_shader);
-    this.sl_rect.draw(vp, hv_gradient_shader);
+    this.sl_rect.draw(vp, hv_gradient_shader, circle_outline_shader);
   }
 }

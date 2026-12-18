@@ -167,7 +167,7 @@ export class ITRenderer extends WebGL.App.SimpleAppRenderer<ITEngine>{
 
     WebGL.Shapes.Quad.drawRelative();
 
-    engine.lumo_rect.draw(this.orthographic, this.hv_gradient_shader);
+    engine.lumo_rect.draw(this.orthographic, this.hv_gradient_shader, this.circle_outline_shader);
 
 
     WebGL.WebGL.enableBlend();

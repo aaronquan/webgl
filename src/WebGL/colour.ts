@@ -105,7 +105,7 @@ export class ColourUtils{
 
     return colours;
   }
-  closerToWhite(colour: ColourRGB): boolean{
+  static closerToWhite(colour: ColourRGB): boolean{
     const total = colour.red + colour.green + colour.blue;
     return total > 1.5;
   }
