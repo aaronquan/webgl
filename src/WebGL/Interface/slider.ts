@@ -32,6 +32,10 @@ class Slider{
   value: Float; // between 0 and 1
   onChange: (val: Float) => void;
   state: SliderState;
+  base_colour: WebGL.Colour.ColourRGB;
+  hover_colour: WebGL.Colour.ColourRGB;
+  drag_colour: WebGL.Colour.ColourRGB;
+
   constructor(x: Int32, y: Int32, width: Int32, height: Int32, knob_radius: Float=height+2){
     this.x = x;
     this.y = y;
@@ -41,6 +45,14 @@ class Slider{
     this.value = 0;
     this.onChange = () => {};
     this.state = SliderStateEnum.Default;
+    this.base_colour = WebGL.Colour.ColourUtils.red();
+    this.hover_colour = WebGL.Colour.ColourUtils.blue();
+    this.drag_colour = WebGL.Colour.ColourUtils.green();
+  }
+  setTheme(theme: WebGL.Interface.Theme.InterfaceTheme){
+    this.base_colour = theme.primary;
+    this.hover_colour = theme.secondary;
+    this.drag_colour = theme.tertiary;
   }
 }
 

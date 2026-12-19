@@ -119,6 +119,7 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
   chosen_point_ratio: WebGL.Geometry.Base.Point2D;
   true_chosen_point: WebGL.Geometry.Base.Point2D;
   sl_colour: WebGL.Colour.ColourRGB; //resultant colour;
+  colour_circle_radius: Float;
   constructor(x: Int32, y: Int32, width: Int32, height: Int32){
     super(x, y, width, height);
     this.main_colour = WebGL.Colour.ColourUtils.red();
@@ -126,6 +127,7 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
     this.sl_colour = this.main_colour;
     this.chosen_point_ratio = new WebGL.Geometry.Base.Point2D(0, 0);
     this.true_chosen_point = new WebGL.Geometry.Base.Point2D(this.x, this.y);
+    this.colour_circle_radius = 8;
   }
   setHue(hue: WebGL.Colour.ColourRGB){
     this.main_colour = hue;
@@ -198,7 +200,7 @@ export class SaturationLuminosityRect extends InterfaceElement.InterfaceElement{
     const gp = this.chosenPointToGlobalPoint(this.chosen_point_ratio);
 
     circle_outline_shader.use();
-    const c_rect = WebGL.WebGL.rectangleModel(gp.x, gp.y, 10, 10);
+    const c_rect = WebGL.WebGL.rectangleModel(gp.x, gp.y, this.colour_circle_radius, this.colour_circle_radius);
     circle_outline_shader.setRadius(0.5);
     circle_outline_shader.setOutlineRadius(0.2);
     const colour = WebGL.Colour.ColourUtils.closerToWhite(this.sl_colour) ? WebGL.Colour.ColourUtils.black() : WebGL.Colour.ColourUtils.white();
@@ -217,7 +219,6 @@ export class ColourPicker extends InterfaceElement.InterfaceElement{
     super(x, y, width, hue_height+sat_lum_height);
     this.hue_picker = new HuePicker(x, y, width, hue_height);
     this.sl_rect = new SaturationLuminosityRect(x, y+hue_height, width, sat_lum_height);
-    
   }
 
   getColour(){
